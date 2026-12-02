@@ -12,7 +12,12 @@
   },
   "production": {
     "daily_video_count": 4,
-    "publish_times": ["12:00", "15:00", "18:00", "21:00"],
+    "publish_times": [
+      "12:00",
+      "15:00",
+      "18:00",
+      "21:00"
+    ],
     "max_source_age_days": 21,
     "max_candidates": 35
   },
@@ -31,7 +36,7 @@
     "label_theories": true,
     "never_present_unverified_claims_as_facts": true,
     "do_not_show_or_link_leaked_media": true,
-    "require_human_review_before_first_auto_publish": true
+    "require_human_review_before_publish": true
   },
   "publishing": {
     "privacy_status": "private",
