@@ -1,0 +1,2 @@
+# No third-party dependencies are required by the bootstrap version.
+# Add packages only when a concrete feature needs them.
