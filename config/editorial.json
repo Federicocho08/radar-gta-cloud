@@ -1,0 +1,26 @@
+{
+  "channel_name": "Radar GTA",
+  "language": "es-AR",
+  "video": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "target_duration_seconds": 35,
+    "max_duration_seconds": 59
+  },
+  "production": {
+    "daily_draft_target": 4,
+    "timezone": "America/Argentina/Buenos_Aires"
+  },
+  "editorial": {
+    "source_required": true,
+    "label_rumors": true,
+    "label_theories": true,
+    "never_present_unverified_claims_as_facts": true,
+    "require_human_review_before_publish": true
+  },
+  "publishing": {
+    "enabled": false,
+    "privacy_status": "private"
+  }
+}
