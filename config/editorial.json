@@ -1,26 +1,41 @@
 {
   "channel_name": "Radar GTA",
   "language": "es-AR",
+  "timezone": "America/Argentina/Buenos_Aires",
   "video": {
     "width": 1080,
     "height": 1920,
     "fps": 30,
-    "target_duration_seconds": 35,
-    "max_duration_seconds": 59
+    "target_duration_seconds": 18,
+    "max_duration_seconds": 59,
+    "voice_model": "es_AR-daniela-high"
   },
   "production": {
-    "daily_draft_target": 4,
-    "timezone": "America/Argentina/Buenos_Aires"
+    "daily_video_count": 4,
+    "publish_times": ["12:00", "15:00", "18:00", "21:00"],
+    "max_source_age_days": 21,
+    "max_candidates": 35
   },
+  "feeds": [
+    "https://feeds.feedburner.com/ign/news",
+    "https://www.eurogamer.net/feed",
+    "https://www.gamesradar.com/feeds.xml",
+    "https://news.google.com/rss/search?q=GTA+VI+OR+GTA+6&hl=en-US&gl=US&ceid=US:en"
+  ],
   "editorial": {
     "source_required": true,
+    "distinct_stories_required": true,
+    "min_script_words": 26,
+    "max_script_words": 43,
     "label_rumors": true,
     "label_theories": true,
     "never_present_unverified_claims_as_facts": true,
-    "require_human_review_before_publish": true
+    "do_not_show_or_link_leaked_media": true,
+    "require_human_review_before_first_auto_publish": true
   },
   "publishing": {
-    "enabled": false,
-    "privacy_status": "private"
+    "privacy_status": "private",
+    "category_id": "20",
+    "notify_subscribers": false
   }
 }

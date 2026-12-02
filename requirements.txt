@@ -1,2 +1,7 @@
-# No third-party dependencies are required by the bootstrap version.
-# Add packages only when a concrete feature needs them.
+feedparser>=6.0.11,<7
+requests>=2.32,<3
+Pillow>=11,<13
+piper-tts>=1.8,<2
+google-api-python-client>=2.154,<3
+google-auth>=2.37,<3
+google-auth-httplib2>=0.2,<1
