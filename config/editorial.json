@@ -41,6 +41,7 @@
   "publishing": {
     "privacy_status": "private",
     "category_id": "20",
-    "notify_subscribers": false
+    "notify_subscribers": false,
+    "enabled": false
   }
 }
