@@ -14,6 +14,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import wave
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
@@ -208,22 +209,61 @@ FUENTES:
         "https://generativelanguage.googleapis.com/v1beta/models/"
         f"{GEMINI_MODEL}:generateContent"
     )
-    response = requests.post(
-        url,
-        params={"key": api_key},
-        json={
-            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {
-                "responseMimeType": "application/json",
-                "temperature": 0.65,
-                "maxOutputTokens": 4500,
-            },
+    request_body = {
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "responseMimeType": "application/json",
+            "temperature": 0.65,
+            "maxOutputTokens": 4500,
         },
-        headers={"Content-Type": "application/json"},
-        timeout=(20, 120),
-    )
+    }
+    response = None
+    for attempt in range(5):
+        try:
+            response = requests.post(
+                url,
+                params={"key": api_key},
+                json=request_body,
+                headers={"Content-Type": "application/json"},
+                timeout=(20, 120),
+            )
+        except requests.RequestException as exc:
+            if attempt == 4:
+                raise RuntimeError(
+                    f"Gemini no respondió después de cinco intentos: {type(exc).__name__}. "
+                    "No se publicará nada."
+                ) from exc
+            delay = min(15 * (2 ** attempt), 120)
+            print(
+                f"Gemini no respondió (intento {attempt + 1}/5); "
+                f"nuevo intento en {delay} segundos.",
+                file=sys.stderr,
+            )
+            time.sleep(delay)
+            continue
+
+        if response.status_code in (429, 500, 502, 503, 504) and attempt < 4:
+            retry_after = response.headers.get("Retry-After", "")
+            try:
+                delay = min(max(int(retry_after), 5), 120) if retry_after else min(15 * (2 ** attempt), 120)
+            except ValueError:
+                delay = min(15 * (2 ** attempt), 120)
+            print(
+                f"Gemini respondió HTTP {response.status_code} "
+                f"(intento {attempt + 1}/5); nuevo intento en {delay} segundos.",
+                file=sys.stderr,
+            )
+            time.sleep(delay)
+            continue
+        break
+
+    if response is None:
+        raise RuntimeError("Gemini no devolvió una respuesta.")
     if response.status_code == 429:
-        raise RuntimeError("Gemini alcanzó su límite gratuito o de velocidad. No se publicará nada.")
+        raise RuntimeError(
+            "Gemini agotó la cuota o el límite de velocidad incluso después de reintentar. "
+            "No se publicará nada."
+        )
     response.raise_for_status()
     data = response.json()
     try:
