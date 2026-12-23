@@ -155,7 +155,12 @@ def fetch_candidates(config: dict[str, Any], seen: set[str]) -> list[dict[str, A
             })
             seen_urls.add(link)
 
-    candidates.sort(key=lambda item: item["published_at"], reverse=True)
+    def editorial_priority(item: dict[str, Any]) -> tuple[int, str]:
+        text = (item["title"] + " " + item["summary"]).lower()
+        impact = sum(1 for word in ("rockstar", "postgame", "online", "fecha", "release", "delay", "retraso", "jugadores", "players", "gameplay", "precio", "price", "rumor", "polémica", "controversy", "story", "historia") if word in text)
+        return impact, item["published_at"]
+
+    candidates.sort(key=editorial_priority, reverse=True)
     return candidates[: int(config["production"]["max_candidates"])]
 
 
@@ -180,6 +185,15 @@ Cada video debe usar un story_id distinto. No inventes fechas, cifras, declaraci
 personajes, mecánicas ni confirmaciones. No uses datos externos ni conocimiento propio que no
 aparezca en las fuentes. Si el artículo habla de rumores, presentalos explícitamente como no
 confirmados y atribuilos a la publicación. No describas ni reproduzcas material filtrado.
+
+Priorizá temas con impacto directo para jugadores: decisiones de Rockstar, historia, gameplay,
+lanzamiento, funciones, controversias o dudas concretas. No descartes noticias técnicas: explicá
+cómo afectan al jugador. Para cada noticia imaginá tres ganchos distintos y elegí internamente
+el más claro y específico; devolvé solo el elegido. Empezá con una pregunta directa o dato
+llamativo en el primer segundo, sin saludos ni introducciones genéricas. No uses clickbait ni
+exageres. Confirmá el dato principal inmediatamente y explicá por qué importa. Cerrá, cuando
+sea natural, con una pregunta breve y específica que invite a comentar, sin pedir interacción
+de forma artificial. Si la fuente no permite una pregunta honesta, cerrá con el dato útil.
 
 Cada Short debe tener entre {config['editorial']['min_script_words']} y
 {config['editorial']['max_script_words']} palabras habladas, un gancho concreto al inicio y un
@@ -274,7 +288,7 @@ FUENTES:
 
     videos = result.get("videos")
     if not isinstance(videos, list) or len(videos) != required_count:
-        raise RuntimeError("Gemini no devolvió exactamente cuatro guiones.")
+        raise RuntimeError(f"Gemini no devolvió exactamente {required_count} guiones.")
     by_id = {item["story_id"]: item for item in candidates}
     used: set[str] = set()
     clean: list[dict[str, Any]] = []
@@ -282,7 +296,7 @@ FUENTES:
     for index, video in enumerate(videos, start=1):
         identifier = str(video.get("story_id", ""))
         if identifier not in by_id or identifier in used:
-            raise RuntimeError("Los guiones deben usar cuatro fuentes distintas y válidas.")
+            raise RuntimeError(f"Los guiones deben usar {required_count} fuentes distintas y válidas.")
         used.add(identifier)
         narration = re.sub(r"\s+", " ", str(video.get("narration", ""))).strip()
         word_count = len(re.findall(r"\b[\wÁÉÍÓÚÜÑáéíóúüñ]+\b", narration))
@@ -338,7 +352,7 @@ def synthesize_audio(text: str, output_wav: Path, model: Path) -> float:
         frames = audio.getnframes()
         rate = audio.getframerate()
     duration = frames / float(rate)
-    if duration < 5 or duration > 59:
+    if duration < 11 or duration > 15:
         raise RuntimeError(f"Duración de voz inesperada: {duration:.1f} segundos.")
     return duration
 
@@ -363,7 +377,7 @@ def srt_timestamp(seconds: float) -> str:
 
 
 def create_srt(narration: str, duration: float, path: Path) -> None:
-    chunks = split_caption_chunks(narration)
+    chunks = split_caption_chunks(narration, max_words=4)
     weights = [max(1, len(chunk.split())) for chunk in chunks]
     total = sum(weights)
     cursor = 0.0
@@ -466,7 +480,7 @@ def render_video(video: dict[str, Any], workdir: Path, model: Path) -> Path:
 
     subtitle_path = str(subtitles.resolve()).replace("\\", "\\\\").replace(":", "\\:")
     force_style = (
-        "FontName=DejaVu Sans,FontSize=30,Bold=1,PrimaryColour=&H00FFFFFF,"
+        "FontName=DejaVu Sans,FontSize=36,Bold=1,PrimaryColour=&H00FFFFFF,"
         "OutlineColour=&H00101010,BorderStyle=1,Outline=3,Shadow=0,"
         "Alignment=2,MarginV=360"
     )
