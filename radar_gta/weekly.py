@@ -93,7 +93,7 @@ def run(publish=False, test=False):
         durations.append(duration)
         slide(sec["heading"],"Análisis original · Fuentes en la descripción",png)
         subprocess.run(["ffmpeg","-v","error","-y","-loop","1","-framerate","30","-i",str(png),
-                        "-i",str(wav),"-t",str(duration),"-c:v","libx264","-preset","veryfast",
+                        "-i",str(wav),"-t",str(duration),"-vf","scale=2112:1188,zoompan=z='min(zoom+0.00015,1.05)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1920x1080:fps=30","-c:v","libx264","-preset","veryfast",
                         "-crf","25","-pix_fmt","yuv420p","-c:a","aac","-b:a","160k",
                         "-ar","48000","-ac","2",str(mp4)],check=True,timeout=300)
         clips.append(mp4)
