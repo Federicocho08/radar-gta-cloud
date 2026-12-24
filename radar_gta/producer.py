@@ -352,7 +352,22 @@ def synthesize_audio(text: str, output_wav: Path, model: Path) -> float:
         frames = audio.getnframes()
         rate = audio.getframerate()
     duration = frames / float(rate)
-    if duration < 11 or duration > 15:
+    if not 11 <= duration <= 15:
+        # Normalize moderate TTS variation without changing pitch.
+        tempo = duration / 13.0
+        if not 0.5 <= tempo <= 2.0:
+            raise RuntimeError(f"Duración de voz fuera de rango corregible: {duration:.1f} segundos.")
+        normalized = output_wav.with_name(output_wav.stem + "_normalized.wav")
+        subprocess.run(
+            ["ffmpeg", "-y", "-v", "error", "-i", str(output_wav),
+             "-filter:a", f"atempo={tempo:.8f}", str(normalized)],
+            check=True, timeout=240,
+        )
+        normalized.replace(output_wav)
+        with wave.open(str(output_wav), "rb") as audio:
+            duration = audio.getnframes() / float(audio.getframerate())
+        print(f"Voice duration normalized to {duration:.2f}s", flush=True)
+    if not 11 <= duration <= 15:
         raise RuntimeError(f"Duración de voz inesperada: {duration:.1f} segundos.")
     return duration
 
