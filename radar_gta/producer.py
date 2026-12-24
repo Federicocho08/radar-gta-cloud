@@ -654,7 +654,7 @@ def self_test() -> int:
         "narration": (
             "Esta es una prueba de la voz argentina de Radar GTA. "
             "Estamos verificando que el audio, los subtítulos y el video vertical "
-            "se puedan generar correctamente en la nube."
+            "se puedan generar correctamente en la nube. También comprobamos que el formato sea compatible con los teléfonos, que los subtítulos sean legibles y que el video esté listo para publicarse automáticamente en nuestro canal."
         ),
         "source": {"source": "Prueba interna"},
     }
