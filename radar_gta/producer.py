@@ -164,7 +164,7 @@ def fetch_candidates(config: dict[str, Any], seen: set[str]) -> list[dict[str, A
     return candidates[: int(config["production"]["max_candidates"])]
 
 
-def generate_scripts(candidates: list[dict[str, Any]], config: dict[str, Any]) -> list[dict[str, Any]]:
+def generate_scripts(candidates: list[dict[str, Any]], config: dict[str, Any], validation_attempt: int = 1) -> list[dict[str, Any]]:
     import requests
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -303,7 +303,11 @@ FUENTES:
         minimum = int(config["editorial"]["min_script_words"])
         maximum = int(config["editorial"]["max_script_words"])
         if not minimum <= word_count <= maximum:
-            raise RuntimeError(f"El guion {index} tiene {word_count} palabras; se requieren {minimum} a {maximum}.")
+            message = f"El guion {index} tiene {word_count} palabras; se requieren {minimum} a {maximum}."
+            if validation_attempt < 4:
+                print(f"{message} Reintentando generación ({validation_attempt}/4).", file=sys.stderr)
+                return generate_scripts(candidates, config, validation_attempt + 1)
+            raise RuntimeError(f"{message} Agotados los reintentos de validación.")
         title = str(video.get("title", "")).strip()[:70]
         headline = str(video.get("headline", "")).strip()[:80]
         description = str(video.get("description", "")).strip()
