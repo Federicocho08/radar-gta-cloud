@@ -1,5 +1,7 @@
 name: Radar GTA — video semanal
 on:
+  push:
+    paths: [radar_gta/weekly.py, .github/workflows/weekly.yml]
   schedule:
     # Domingo 10:00 Argentina. Solo genera; publicación manual tras revisar.
     - cron: "0 13 * * 0"
@@ -40,7 +42,7 @@ jobs:
       - run: python -m piper.download_voices es_AR-daniela-high --download-dir .cache/piper
       - name: Generar video original
         run: |
-          case "${{ inputs.mode }}" in
+          case "${{ github.event_name == 'push' && 'test' || inputs.mode }}" in
             test) python -m radar_gta.weekly --test ;;
             publish) python -m radar_gta.weekly --publish ;;
             *) python -m radar_gta.weekly ;;
