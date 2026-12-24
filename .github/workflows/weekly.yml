@@ -1,0 +1,54 @@
+name: Radar GTA — video semanal
+on:
+  schedule:
+    # Domingo 10:00 Argentina. Solo genera; publicación manual tras revisar.
+    - cron: "0 13 * * 0"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = muestra corta; generate = video completo; publish = generar y subir"
+        type: choice
+        options: [test, generate, publish]
+        default: generate
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: radar-gta-weekly
+  cancel-in-progress: false
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install -r requirements.txt
+      - uses: actions/cache@v4
+        with:
+          path: .cache/piper
+          key: piper-es-ar-daniela-high-v1
+      - run: python -m piper.download_voices es_AR-daniela-high --download-dir .cache/piper
+      - name: Generar video original
+        run: |
+          case "${{ inputs.mode }}" in
+            test) python -m radar_gta.weekly --test ;;
+            publish) python -m radar_gta.weekly --publish ;;
+            *) python -m radar_gta.weekly ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: radar-gta-semanal-${{ github.run_number }}
+          path: output/weekly/
+          if-no-files-found: warn
+          retention-days: 14
