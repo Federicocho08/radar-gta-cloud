@@ -195,9 +195,11 @@ exageres. Confirmá el dato principal inmediatamente y explicá por qué importa
 sea natural, con una pregunta breve y específica que invite a comentar, sin pedir interacción
 de forma artificial. Si la fuente no permite una pregunta honesta, cerrá con el dato útil.
 
-Cada Short debe tener entre {config['editorial']['min_script_words']} y
-{config['editorial']['max_script_words']} palabras habladas, un gancho concreto al inicio y un
-cierre útil. Usá español rioplatense natural, ritmo ágil y frases fáciles de narrar. No repitas
+Cada narración debe tener entre 24 y 28 palabras habladas. Límite absoluto: nunca menos de
+{config['editorial']['min_script_words']} ni más de {config['editorial']['max_script_words']} palabras.
+Contá las palabras de cada narración antes de devolver el JSON. Si supera 28, reescribila más
+corta y volvé a contar. No agregues frases de relleno, saludos ni despedidas. El título, la
+portada y la descripción no forman parte de la narración. Usá un gancho concreto y un cierre útil. Usá español rioplatense natural, ritmo ágil y frases fáciles de narrar. No repitas
 el mismo titular con otras palabras. Alterná enfoques de noticia, contexto, verificación y análisis.
 No llames oficial a algo salvo que la fuente lo respalde claramente. No imites voces reales.
 
