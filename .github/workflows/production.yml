@@ -4,6 +4,7 @@ on:
   schedule:
     # 00:00 Argentina (UTC-3).
     - cron: "0 3 * * *"
+    - cron: "0 5 * * *"
   workflow_dispatch:
     inputs:
       auto_publish:
