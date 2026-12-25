@@ -71,8 +71,9 @@ jobs:
       - name: Test voice and video rendering
         run: python -m radar_gta.producer --self-test
 
-      - name: Generate four Shorts
-        run: python -m radar_gta.producer
+      - name: Generate four Shorts with duplicate guard
+        run: |
+          python -m radar_gta.guard && python -m radar_gta.producer
 
       - name: Upload generated Shorts and scripts
         if: always()
