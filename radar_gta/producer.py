@@ -183,6 +183,7 @@ def generate_scripts(candidates: list[dict[str, Any]], config: dict[str, Any], v
     prompt = f"""
 Sos el guionista editorial de Radar GTA, un canal argentino de noticias y análisis de GTA VI.
 Generá exactamente {required_count} Shorts DIFERENTES usando exclusivamente las fuentes JSON.
+TODO el contenido público debe estar en español rioplatense: títulos, portada, narración y descripción. Los títulos de YouTube deben estar en español, nunca copies el titular inglés de la fuente. Traducí y adaptá el sentido al español; conservá solo nombres propios y marcas en su idioma original. Ejemplo: "GTA 6 wins big at The Game Awards 2026" → "GTA 6 arrasó en los Game Awards 2026".
 Cada video debe usar un story_id distinto. No inventes fechas, cifras, declaraciones, funciones,
 personajes, mecánicas ni confirmaciones. No uses datos externos ni conocimiento propio que no
 aparezca en las fuentes. Si el artículo habla de rumores, presentalos explícitamente como no
@@ -211,7 +212,7 @@ Devolvé SOLO JSON válido con esta forma:
     {{
       "story_id": "uno de los IDs suministrados",
       "format": "noticia|contexto|verificacion|analisis",
-      "title": "título para YouTube de hasta 70 caracteres",
+      "title": "título en español para YouTube de hasta 70 caracteres",
       "headline": "frase de portada de hasta 7 palabras",
       "narration": "narración completa",
       "description": "descripción original y breve",
@@ -594,6 +595,8 @@ def upload_to_youtube(video: dict[str, Any], publish_at: datetime, config: dict[
     )
     body = {
         "snippet": {
+            "defaultLanguage": "es-AR",
+            "defaultAudioLanguage": "es-AR",
             "title": video["title"][:100],
             "description": build_description(video),
             "tags": video["tags"][:15],
