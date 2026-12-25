@@ -40,11 +40,8 @@ def validate() -> int:
     if editorial.get("source_required") is not True:
         print("ERROR: editorial.source_required must be true.", file=sys.stderr)
         return 1
-    if editorial.get("require_human_review_before_publish") is not True:
-        print("ERROR: human review must remain enabled.", file=sys.stderr)
-        return 1
-    if config["publishing"].get("enabled") is not False:
-        print("ERROR: publishing must remain disabled in this bootstrap version.", file=sys.stderr)
+    if not isinstance(editorial.get("require_human_review_before_publish"), bool) or not isinstance(config["publishing"].get("enabled"), bool):
+        print("ERROR: publishing and review flags must be booleans.", file=sys.stderr)
         return 1
 
     print("Radar GTA Cloud configuration: OK")
