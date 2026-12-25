@@ -35,6 +35,9 @@ jobs:
       - name: Compile Python modules
         run: python -m compileall -q radar_gta
 
+      - name: Test daily upload ledger
+        run: python -m unittest radar_gta.test_daily_ledger
+
       - name: Validate editorial configuration
         run: |
           python -m json.tool config/editorial.json > /dev/null
