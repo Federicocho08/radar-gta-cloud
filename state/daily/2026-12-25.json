@@ -2,9 +2,10 @@
   "date": "2026-12-25",
   "slots": {
     "2026-12-25T12:00:00-03:00": {
-      "status": "uploading",
+      "status": "uploaded",
       "story_id": "f0a090f226173851",
-      "title": "Jugaron a GTA 6 en un test de embarazo antes del anuncio de PC"
+      "title": "Jugaron a GTA 6 en un test de embarazo antes del anuncio de PC",
+      "video_id": "CSac9tWR1PU"
     }
   }
 }
