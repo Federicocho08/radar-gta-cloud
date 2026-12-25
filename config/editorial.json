@@ -36,12 +36,12 @@
     "label_theories": true,
     "never_present_unverified_claims_as_facts": true,
     "do_not_show_or_link_leaked_media": true,
-    "require_human_review_before_publish": true
+    "require_human_review_before_publish": false
   },
   "publishing": {
     "privacy_status": "private",
     "category_id": "20",
     "notify_subscribers": false,
-    "enabled": false
+    "enabled": true
   }
 }
