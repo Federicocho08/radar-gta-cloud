@@ -2,7 +2,7 @@ name: Radar GTA — producción diaria
 
 on:
   schedule:
-    # 00:00 Argentina (UTC-3).
+    # 00:00 Argentina y respaldo a las 02:00 (UTC-3).
     - cron: "0 3 * * *"
     - cron: "0 5 * * *"
   workflow_dispatch:
@@ -23,7 +23,7 @@ concurrency:
 jobs:
   produce:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     env:
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
@@ -83,6 +83,18 @@ jobs:
           fi
           if [ "$status" -ne 0 ]; then exit "$status"; fi
           python -m radar_gta.producer
+
+      - name: Verify four Shorts are scheduled for today
+        if: env.AUTO_PUBLISH == 'true'
+        run: |
+          set +e
+          python -m radar_gta.guard
+          status=$?
+          set -e
+          if [ "$status" -ne 10 ]; then
+            echo "ERROR: no se confirmaron cuatro Shorts programados para hoy."
+            exit 1
+          fi
 
       - name: Upload generated Shorts and scripts
         if: always()
