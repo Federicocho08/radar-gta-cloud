@@ -70,7 +70,7 @@ jobs:
       - name: Test voice and video rendering
         run: python -m radar_gta.producer --self-test
 
-      - name: Generate four Shorts with duplicate guard
+      - name: Generate four Shorts with GitHub duplicate guard
         run: |
           set +e
           python -m radar_gta.guard
@@ -83,7 +83,7 @@ jobs:
           if [ "$status" -ne 0 ]; then exit "$status"; fi
           python -m radar_gta.producer
 
-      - name: Verify four Shorts are scheduled for today
+      - name: Verify four Shorts are recorded in GitHub for today
         if: env.AUTO_PUBLISH == 'true'
         run: |
           set +e
@@ -91,7 +91,7 @@ jobs:
           status=$?
           set -e
           if [ "$status" -ne 10 ]; then
-            echo "ERROR: no se confirmaron cuatro Shorts programados para hoy."
+            echo "ERROR: no se confirmaron cuatro Shorts en el historial de GitHub."
             exit 1
           fi
 
