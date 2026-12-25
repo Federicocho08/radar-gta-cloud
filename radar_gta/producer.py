@@ -689,7 +689,7 @@ def self_test() -> int:
 
 def run_pipeline() -> int:
     config = load_config()
-    auto_publish = os.environ.get("AUTO_PUBLISH", "false").lower() == "true"
+    auto_publish = (os.environ.get("AUTO_PUBLISH", "false").lower() == "true" and config["publishing"]["enabled"] and not config["editorial"]["require_human_review_before_publish"])
     if auto_publish:
         required = ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET", "YOUTUBE_REFRESH_TOKEN")
         missing = [name for name in required if not os.environ.get(name, "").strip()]
