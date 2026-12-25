@@ -548,7 +548,9 @@ def next_publish_slots(config: dict[str, Any], count: int) -> list[datetime]:
     local_tz = ZoneInfo(config["timezone"])
     now = datetime.now(local_tz)
     slots: list[datetime] = []
-    for day_offset in range(0, 4):
+    # Automatic production must never silently schedule tomorrow's batch.
+    automatic = os.environ.get("AUTO_PUBLISH", "false").lower() == "true"
+    for day_offset in range(0, 1 if automatic else 4):
         date = (now + timedelta(days=day_offset)).date()
         for clock in config["production"]["publish_times"]:
             hour, minute = (int(part) for part in clock.split(":"))
@@ -557,7 +559,7 @@ def next_publish_slots(config: dict[str, Any], count: int) -> list[datetime]:
                 slots.append(candidate)
             if len(slots) == count:
                 return slots
-    raise RuntimeError("No se pudieron calcular cuatro horarios futuros.")
+    raise RuntimeError("No quedan cuatro horarios para hoy; se aborta sin programar el lote para otro día.")
 
 
 def upload_to_youtube(video: dict[str, Any], publish_at: datetime, config: dict[str, Any]) -> str:
