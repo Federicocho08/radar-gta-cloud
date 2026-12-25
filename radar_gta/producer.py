@@ -318,6 +318,18 @@ FUENTES:
         description = str(video.get("description", "")).strip()
         if not title or not headline or not description:
             raise RuntimeError(f"Al guion {index} le falta título, portada o descripción.")
+        # Catch obvious English headlines without rejecting English proper names.
+        english = set(re.findall(r"[a-z]+", title.lower())) & {
+            "wins", "appears", "cancelled", "canceled", "reported", "cut",
+            "songs", "from", "after", "before", "with", "without", "will",
+            "new", "release", "launch", "announced", "confirms", "reveals",
+            "how", "why", "what", "when", "could", "would", "says"
+        }
+        if english:
+            if validation_attempt < 4:
+                print(f"Título {index} parece estar en inglés; regenerando el lote.", file=sys.stderr)
+                return generate_scripts(candidates, config, validation_attempt + 1)
+            raise RuntimeError(f"Título {index} parece estar en inglés; se detiene la publicación.")
         tags = video.get("tags", [])
         if not isinstance(tags, list):
             tags = []
