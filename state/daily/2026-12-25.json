@@ -2,9 +2,10 @@
   "date": "2026-12-25",
   "slots": {
     "2026-12-25T12:00:00-03:00": {
-      "status": "uploading",
+      "status": "uploaded",
       "story_id": "c1714a80070821fd",
-      "title": "GTA 6 PC port project cancelled after Rockstar action"
+      "title": "GTA 6 PC port project cancelled after Rockstar action",
+      "video_id": "pjvKHA4d-ks"
     }
   }
 }
