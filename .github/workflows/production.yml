@@ -2,9 +2,8 @@ name: Radar GTA — producción diaria
 
 on:
   schedule:
-    # 00:00 Argentina y respaldo a las 02:00 (UTC-3).
+    # 00:00 Argentina (UTC-3).
     - cron: "0 3 * * *"
-    - cron: "0 5 * * *"
   workflow_dispatch:
     inputs:
       auto_publish:
