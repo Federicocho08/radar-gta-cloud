@@ -27,7 +27,7 @@ try:
     for item in items:
         stamp = item["status"].get("publishAt") or item["snippet"].get("publishedAt")
         if stamp and datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(tz).date() == today:
-            if "Radar GTA" in item["snippet"].get("title", "") or "#Shorts" in item["snippet"].get("description", ""):
+            if "#shorts" in (item["snippet"].get("title", "") + " " + item["snippet"].get("description", "")).lower():
                 count += 1
     print(f"Shorts detectados para hoy: {count}")
     if count >= 4:
