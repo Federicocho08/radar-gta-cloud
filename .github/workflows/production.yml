@@ -1,8 +1,6 @@
 name: Radar GTA — producción diaria
 
 on:
-  push:
-    paths: ["manual-production-trigger.txt"]
   schedule:
     # 00:00 Argentina y respaldo a las 02:00 (UTC-3).
     - cron: "0 3 * * *"
@@ -33,7 +31,7 @@ jobs:
       YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
       GITHUB_TOKEN: ${{ github.token }}
       GITHUB_REPOSITORY: ${{ github.repository }}
-      AUTO_PUBLISH: ${{ github.event_name == 'schedule' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.auto_publish) }}
+      AUTO_PUBLISH: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.auto_publish) }}
 
     steps:
       - name: Check out repository
