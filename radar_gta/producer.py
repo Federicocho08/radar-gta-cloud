@@ -22,6 +22,8 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from .daily_ledger import DailyLedger, day_key
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG_PATH = ROOT / "config" / "editorial.json"
 STATE_PATH = ROOT / "state" / "seen.json"
@@ -698,6 +700,10 @@ def run_pipeline() -> int:
         if missing:
             raise RuntimeError("Faltan secretos de YouTube: " + ", ".join(missing))
 
+    ledger = DailyLedger(day_key(config["timezone"])) if auto_publish else None
+    if ledger:
+        ledger.assert_new_batch()
+
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     for child in OUTPUT_DIR.iterdir():
         if child.is_dir():
@@ -722,6 +728,8 @@ def run_pipeline() -> int:
         )
 
     slots = next_publish_slots(config, len(videos))
+    if ledger and any(slot.date().isoformat() != ledger.date for slot in slots):
+        raise RuntimeError("Los horarios no pertenecen al día del historial; no se subirá nada.")
     for video, publish_at in zip(videos, slots):
         video["scheduled_local"] = publish_at.isoformat()
         video["video_file"] = str(
@@ -743,7 +751,9 @@ def run_pipeline() -> int:
     if auto_publish:
         print("AUTO_PUBLISH=true: programando los cuatro Shorts.")
         for video, publish_at in zip(videos, slots):
+            key = ledger.claim(publish_at, video)
             youtube_id = upload_to_youtube(video, publish_at, config)
+            ledger.confirm(key, youtube_id)
             print(f"Programado: https://youtube.com/shorts/{youtube_id} — {publish_at.isoformat()}")
             persist_seen(video["story_id"])
     else:
