@@ -2,9 +2,10 @@
   "date": "2026-12-26",
   "slots": {
     "2026-12-26T12:00:00-03:00": {
-      "status": "uploading",
+      "status": "uploaded",
       "story_id": "c86d1d62101ecfe2",
-      "title": "Rockstar registró la marca SixM para GTA 6 Online"
+      "title": "Rockstar registró la marca SixM para GTA 6 Online",
+      "video_id": "acMtI3RZeA8"
     }
   }
 }
