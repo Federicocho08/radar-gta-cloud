@@ -2,9 +2,10 @@
   "date": "2026-12-27",
   "slots": {
     "2026-12-27T12:00:00-03:00": {
-      "status": "uploading",
+      "status": "uploaded",
       "story_id": "8128b70b2c13df15",
-      "title": "Rockstar aviva las expectativas de los servidores de rol con SixM"
+      "title": "Rockstar aviva las expectativas de los servidores de rol con SixM",
+      "video_id": "2iHy5MN4zss"
     }
   }
 }
