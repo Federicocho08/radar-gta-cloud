@@ -10,7 +10,10 @@ jobs:
       - run: pip install piper-tts
       - run: curl -fsSL https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_AR/daniela/high/es_AR-daniela-high.onnx -o voice.onnx && curl -fsSL https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_AR/daniela/high/es_AR-daniela-high.onnx.json -o voice.onnx.json
       - run: echo '¡Ojo con esto! GTA 6 está cada vez más cerca, y hay detalles que quizás se te escaparon. ¿Qué esperás ver en el próximo tráiler? Contámelo en los comentarios.' | piper --model voice.onnx --output_file radar-gta-voz.wav
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg && ffmpeg -y -i radar-gta-voz.wav -filter:a atempo=0.92 radar-gta-lenta.wav
       - uses: actions/upload-artifact@v4
         with:
           name: radar-gta-voz
-          path: radar-gta-voz.wav
+          path: |
+            radar-gta-voz.wav
+            radar-gta-lenta.wav
