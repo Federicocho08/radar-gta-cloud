@@ -25,7 +25,7 @@ def make_script():
     sources = p.fetch_candidates(cfg, set())
     if not sources:
         raise RuntimeError("No hay fuentes recientes verificables para el análisis semanal.")
-    prompt = """Escribí UN análisis original en español rioplatense para Radar GTA sobre un único tema interesante de GTA VI, de 5 a 8 minutos. NO juntes noticias ni reutilices guiones de Shorts. Elegí una pregunta concreta y desarrollala en 6 a 10 secciones narrativas: gancho, contexto, evidencia, implicaciones, incertidumbre y conclusión. Usá solo los títulos y resúmenes suministrados; no inventes detalles ni describas filtraciones. Distinguí hechos, rumores y opinión. No rellenes con repeticiones. 600 a 900 palabras totales. Cada sección 50 a 140 palabras. Devolvé JSON con title, description, tags, sections (heading, narration) y source_ids. El título máximo 70 caracteres. Solo citá IDs realmente utilizados.
+    prompt = """Escribí UN análisis original en español rioplatense para Radar GTA sobre un único tema interesante de GTA VI, de 3 a 4 minutos (ideal 3:30). NO juntes noticias ni reutilices guiones de Shorts. Elegí una pregunta concreta y desarrollala en 6 a 10 secciones narrativas: gancho, contexto, evidencia, implicaciones, incertidumbre y conclusión. Usá solo los títulos y resúmenes suministrados; no inventes detalles ni describas filtraciones. Distinguí hechos, rumores y opinión. No rellenes con repeticiones. 390 a 480 palabras totales. Cada sección 40 a 90 palabras. Devolvé JSON con title, description, tags, sections (heading, narration) y source_ids. El título máximo 70 caracteres. Solo citá IDs realmente utilizados.
 FUENTES: """ + json.dumps(sources, ensure_ascii=False)
     response = requests.post(
         f"https://generativelanguage.googleapis.com/v1beta/models/{p.GEMINI_MODEL}:generateContent",
@@ -37,9 +37,9 @@ FUENTES: """ + json.dumps(sources, ensure_ascii=False)
     result = json.loads(response.json()["candidates"][0]["content"]["parts"][0]["text"])
     sections = result["sections"]
     total = sum(len(words(s["narration"])) for s in sections)
-    if not 6 <= len(sections) <= 10 or not 600 <= total <= 900:
+    if not 6 <= len(sections) <= 10 or not 390 <= total <= 480:
         raise ValueError(f"Guion fuera de rango: {len(sections)} secciones, {total} palabras")
-    if any(not 50 <= len(words(s["narration"])) <= 140 for s in sections):
+    if any(not 40 <= len(words(s["narration"])) <= 90 for s in sections):
         raise ValueError("Sección fuera de rango de palabras")
     ids = set(result["source_ids"])
     selected = [s for s in sources if s["story_id"] in ids]
@@ -98,8 +98,8 @@ def run(publish=False, test=False):
                         "-ar","48000","-ac","2",str(mp4)],check=True,timeout=300)
         clips.append(mp4)
     duration=sum(durations)
-    if not test and not 300<=duration<=480:
-        raise RuntimeError(f"Duración real {duration:.1f}s; debe estar entre 300 y 480. No se sube.")
+    if not test and not 180<=duration<=240:
+        raise RuntimeError(f"Duración real {duration:.1f}s; debe estar entre 180 y 240. No se sube.")
     listing=OUT/"concat.txt"
     listing.write_text("".join("file '"+str(x.resolve())+"'\n" for x in clips))
     final=OUT/"radar_gta_semanal.mp4"
