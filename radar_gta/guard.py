@@ -12,7 +12,7 @@ try:
     print(f"Shorts confirmados en GitHub para {ledger.date}: {count}")
     if count == 4:
         sys.exit(10)
-    if ledger.data["slots"]:
+    if any(slot.get("status") != "uploaded" or not slot.get("video_id") for slot in ledger.data["slots"].values()):
         print("Lote parcial o subida incierta: se detiene para evitar duplicados.", file=sys.stderr)
         sys.exit(11)
 except Exception as exc:
