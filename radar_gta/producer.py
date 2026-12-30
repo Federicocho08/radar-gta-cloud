@@ -560,9 +560,10 @@ def build_description(video: dict[str, Any]) -> str:
     )[:4900]
 
 
-def next_publish_slots(config: dict[str, Any], count: int) -> list[datetime]:
+def next_publish_slots(config: dict[str, Any], count: int, allow_partial: bool = False, occupied: set[str] | None = None, now: datetime | None = None) -> list[datetime]:
     local_tz = ZoneInfo(config["timezone"])
-    now = datetime.now(local_tz)
+    now = now or datetime.now(local_tz)
+    occupied = occupied or set()
     slots: list[datetime] = []
     # Automatic production must never silently schedule tomorrow's batch.
     automatic = os.environ.get("AUTO_PUBLISH", "false").lower() == "true"
@@ -571,11 +572,13 @@ def next_publish_slots(config: dict[str, Any], count: int) -> list[datetime]:
         for clock in config["production"]["publish_times"]:
             hour, minute = (int(part) for part in clock.split(":"))
             candidate = datetime(date.year, date.month, date.day, hour, minute, tzinfo=local_tz)
-            if candidate > now + timedelta(minutes=20):
+            if candidate > now + timedelta(minutes=20) and candidate.isoformat() not in occupied:
                 slots.append(candidate)
             if len(slots) == count:
                 return slots
-    raise RuntimeError("No quedan cuatro horarios para hoy; se aborta sin programar el lote para otro día.")
+    if automatic and allow_partial:
+        return slots
+    raise RuntimeError("No quedan suficientes horarios para el lote.")
 
 
 def upload_to_youtube(video: dict[str, Any], publish_at: datetime, config: dict[str, Any]) -> str:
@@ -686,7 +689,7 @@ def persist_seen(story_id_value: str) -> None:
 def self_test() -> int:
     assert len(split_caption_chunks("Una dos tres. Cuatro cinco seis.")) == 2
     assert srt_timestamp(1.234) == "00:00:01,234"
-    assert len(next_publish_slots(load_config(), 4)) == 4
+    assert len(next_publish_slots(load_config(), 4, now=datetime(2030, 1, 1, 0, 0, tzinfo=ZoneInfo(load_config()["timezone"])))) == 4
     model = require_voice_files()
     sample = {
         "index": 1,
@@ -717,8 +720,10 @@ def run_pipeline() -> int:
             raise RuntimeError("Faltan secretos de YouTube: " + ", ".join(missing))
 
     ledger = DailyLedger(day_key(config["timezone"])) if auto_publish else None
-    if ledger:
-        ledger.assert_new_batch()
+    slots = next_publish_slots(config, 4, allow_partial=auto_publish, occupied=set(ledger.data["slots"]) if ledger else None)
+    if auto_publish and not slots:
+        print("No quedan horarios disponibles hoy; se omite el lote.")
+        return 0
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     for child in OUTPUT_DIR.iterdir():
@@ -729,7 +734,7 @@ def run_pipeline() -> int:
 
     candidates = fetch_candidates(config, read_seen())
     print(f"Noticias recientes encontradas: {len(candidates)}")
-    videos = generate_scripts(candidates, config)
+    videos = generate_scripts(candidates, config)[:len(slots)]
     model = require_voice_files()
 
     metadata: list[dict[str, Any]] = []
@@ -743,7 +748,7 @@ def run_pipeline() -> int:
             encoding="utf-8",
         )
 
-    slots = next_publish_slots(config, len(videos))
+    slots = slots[:len(videos)]
     if ledger and any(slot.date().isoformat() != ledger.date for slot in slots):
         raise RuntimeError("Los horarios no pertenecen al día del historial; no se subirá nada.")
     for video, publish_at in zip(videos, slots):
@@ -765,7 +770,7 @@ def run_pipeline() -> int:
     )
 
     if auto_publish:
-        print("AUTO_PUBLISH=true: programando los cuatro Shorts.")
+        print("AUTO_PUBLISH=true: programando {len(videos)} Shorts.")
         for video, publish_at in zip(videos, slots):
             key = ledger.claim(publish_at, video)
             youtube_id = upload_to_youtube(video, publish_at, config)
