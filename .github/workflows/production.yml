@@ -83,17 +83,22 @@ jobs:
           if [ "$status" -ne 0 ]; then exit "$status"; fi
           python -m radar_gta.producer
 
-      - name: Verify four Shorts are recorded in GitHub for today
-        if: env.AUTO_PUBLISH == 'true' && hashFiles('output/manifest.json') != ''
+      - name: Verify at least one confirmed YouTube upload today
+        if: env.AUTO_PUBLISH == 'true'
         run: |
-          set +e
-          python -m radar_gta.guard
-          status=$?
-          set -e
-          if [ "$status" -ne 0 ] && [ "$status" -ne 10 ]; then
-            echo "ERROR: no se pudo confirmar el historial de GitHub."
-            exit 1
-          fi
+          python - <<'PY'
+          from radar_gta.daily_ledger import DailyLedger, day_key
+          from radar_gta.producer import load_config
+          date = day_key(load_config()["timezone"])
+          ledger = DailyLedger(date)
+          count = ledger.count()
+          print(f"Shorts confirmados para {date}: {count}")
+          if count == 0:
+              raise SystemExit("ERROR: la publicación automática no confirmó ningún Short. Revisá el paso de generación y subida.")
+          if any(slot.get("status") != "uploaded" or not slot.get("video_id") for slot in ledger.data["slots"].values()):
+              raise SystemExit("ERROR: hay subidas pendientes o inciertas; revisar YouTube Studio antes de reintentar.")
+          print("OK: YouTube devolvió un ID para cada Short registrado.")
+          PY
 
       - name: Upload generated Shorts and scripts
         if: always()
