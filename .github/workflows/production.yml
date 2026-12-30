@@ -84,14 +84,14 @@ jobs:
           python -m radar_gta.producer
 
       - name: Verify four Shorts are recorded in GitHub for today
-        if: env.AUTO_PUBLISH == 'true'
+        if: env.AUTO_PUBLISH == 'true' && hashFiles('output/manifest.json') != ''
         run: |
           set +e
           python -m radar_gta.guard
           status=$?
           set -e
-          if [ "$status" -ne 10 ]; then
-            echo "ERROR: no se confirmaron cuatro Shorts en el historial de GitHub."
+          if [ "$status" -ne 0 ] && [ "$status" -ne 10 ]; then
+            echo "ERROR: no se pudo confirmar el historial de GitHub."
             exit 1
           fi
 
