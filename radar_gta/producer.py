@@ -779,7 +779,17 @@ def run_pipeline() -> int:
     )
 
     if auto_publish:
-        print("AUTO_PUBLISH=true: programando {len(videos)} Shorts.")
+        # Validate OAuth before reserving a slot: authentication failures cannot upload a video.
+        from google.auth.transport.requests import Request
+        from google.oauth2.credentials import Credentials
+        Credentials(
+            token=None,
+            refresh_token=os.environ["YOUTUBE_REFRESH_TOKEN"].strip(),
+            token_uri="https://oauth2.googleapis.com/token",
+            client_id=os.environ["YOUTUBE_CLIENT_ID"].strip(),
+            client_secret=os.environ["YOUTUBE_CLIENT_SECRET"].strip(),
+        ).refresh(Request())
+        print(f"AUTO_PUBLISH=true: programando {len(videos)} Shorts.")
         for video, publish_at in zip(videos, slots):
             key = ledger.claim(publish_at, video)
             youtube_id = upload_to_youtube(video, publish_at, config)
