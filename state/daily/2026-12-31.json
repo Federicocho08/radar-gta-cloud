@@ -1,10 +1,4 @@
 {
   "date": "2026-12-31",
-  "slots": {
-    "2026-12-31T12:00:00-03:00": {
-      "status": "uploading",
-      "story_id": "faa254bd1177a253",
-      "title": "GTA 6 es un juego inteligente que respeta a los jugadores"
-    }
-  }
+  "slots": {}
 }
