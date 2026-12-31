@@ -2,9 +2,10 @@
   "date": "2026-12-31",
   "slots": {
     "2026-12-31T12:00:00-03:00": {
-      "status": "uploading",
+      "status": "uploaded",
       "story_id": "faa254bd1177a253",
-      "title": "GTA 6 es un juego inteligente según un desarrollador"
+      "title": "GTA 6 es un juego inteligente según un desarrollador",
+      "video_id": "Pa2Zkep0giA"
     }
   }
 }
