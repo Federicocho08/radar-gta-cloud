@@ -18,14 +18,21 @@
       "18:00",
       "21:00"
     ],
-    "max_source_age_days": 21,
-    "max_candidates": 35
+    "max_source_age_days": 60,
+    "max_candidates": 50
   },
   "feeds": [
     "https://feeds.feedburner.com/ign/news",
     "https://www.eurogamer.net/feed",
     "https://www.gamesradar.com/feeds.xml",
-    "https://news.google.com/rss/search?q=GTA+VI+OR+GTA+6&hl=en-US&gl=US&ceid=US:en"
+    "https://news.google.com/rss/search?q=GTA+VI+OR+GTA+6&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=%22GTA%206%22%20OR%20%22GTA%20VI%22%20when%3A60d&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=Rockstar%20Games%20GTA%206%20OR%20GTA%20VI%20when%3A60d&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=GTA%206%20gameplay%20OR%20mechanics%20OR%20trailer%20when%3A60d&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=GTA%206%20Online%20OR%20SixM%20OR%20modding%20when%3A60d&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=GTA%206%20map%20OR%20characters%20OR%20story%20OR%20music%20when%3A60d&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=GTA%206%20PC%20OR%20PS5%20OR%20Xbox%20OR%20performance%20when%3A60d&hl=en-US&gl=US&ceid=US:en",
+    "https://news.google.com/rss/search?q=GTA%206%20rumors%20OR%20analysis%20OR%20interview%20when%3A60d&hl=en-US&gl=US&ceid=US:en"
   ],
   "editorial": {
     "source_required": true,
