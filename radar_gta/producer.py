@@ -162,7 +162,14 @@ def fetch_candidates(config: dict[str, Any], seen: set[str]) -> list[dict[str, A
         impact = sum(1 for word in ("rockstar", "postgame", "online", "fecha", "release", "delay", "retraso", "jugadores", "players", "gameplay", "precio", "price", "rumor", "polémica", "controversy", "story", "historia") if word in text)
         return impact, item["published_at"]
 
-    candidates.sort(key=editorial_priority, reverse=True)
+    # Prefer recent coverage, then editorial relevance within each weekly band.
+    candidates.sort(
+        key=lambda item: (
+            -((now - datetime.fromisoformat(item["published_at"])).days // 7),
+            *editorial_priority(item),
+        ),
+        reverse=True,
+    )
     return candidates[: int(config["production"]["max_candidates"])]
 
 
@@ -188,6 +195,7 @@ Cada video debe usar un story_id distinto. No inventes fechas, cifras, declaraci
 personajes, mecánicas ni confirmaciones. No uses datos externos ni conocimiento propio que no
 aparezca en las fuentes. Si el artículo habla de rumores, presentalos explícitamente como no
 confirmados y atribuilos a la publicación. No describas ni reproduzcas material filtrado.
+También sirven novedades pequeñas, declaraciones menores, detalles de tráilers oficiales y notas de contexto si aportan información verificable. Indicá la fecha o el contexto cuando la fuente no sea reciente. No conviertas artículos antiguos en noticias nuevas ni repitas el mismo hecho con titulares distintos.
 
 Priorizá temas con impacto directo para jugadores: decisiones de Rockstar, historia, gameplay,
 lanzamiento, funciones, controversias o dudas concretas. No descartes noticias técnicas: explicá
