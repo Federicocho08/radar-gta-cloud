@@ -607,7 +607,8 @@ def upload_to_youtube(video: dict[str, Any], publish_at: datetime, config: dict[
         token_uri="https://oauth2.googleapis.com/token",
         client_id=client_id,
         client_secret=client_secret,
-        scopes=[YOUTUBE_SCOPE],
+        # Refresh with the scopes originally granted to this token; requesting a
+        # different scope here can cause Google's invalid_scope error.
     )
     credentials.refresh(Request())
     youtube = build("youtube", "v3", credentials=credentials, cache_discovery=False)
