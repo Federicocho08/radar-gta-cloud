@@ -2,9 +2,10 @@
   "date": "2027-01-01",
   "slots": {
     "2027-01-01T12:00:00-03:00": {
-      "status": "uploading",
+      "status": "uploaded",
       "story_id": "2e43928d3280dd2a",
-      "title": "GTA 6 la rompió toda con millones de jugadores activos"
+      "title": "GTA 6 la rompió toda con millones de jugadores activos",
+      "video_id": "TrCEmi4d03E"
     }
   }
 }
